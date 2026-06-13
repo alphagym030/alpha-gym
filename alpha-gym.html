@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpha Gym - الوادي</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#0a0a0a;
+    --black2:#141414;
+    --gold:#D4AF37;
+    --gold-bright:#FFD24A;
+    --steel:#8a8f98;
+    --line:#2a2a2a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--black);
+    color:#fff;
+    font-family:'Tajawal',sans-serif;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{
+    font-family:'Anton','Tajawal',sans-serif;
+    letter-spacing:1px;
+  }
+
+  /* ===== INTRO SPLASH ===== */
+  #splash{
+    position:fixed;inset:0;
+    background:var(--black);
+    z-index:999;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    transition:opacity .8s ease, visibility .8s ease;
+  }
+  #splash.hide{opacity:0;visibility:hidden;}
+  .splash-logo{
+    font-size:14vw;
+    font-family:'Anton',sans-serif;
+    color:transparent;
+    -webkit-text-stroke:2px var(--gold);
+    text-stroke:2px var(--gold);
+    letter-spacing:6px;
+    opacity:0;
+    transform:translateY(30px) scale(.9);
+    animation:logoIn 1s ease forwards .2s;
+  }
+  .splash-sub{
+    margin-top:18px;
+    font-size:3.5vw;
+    color:var(--steel);
+    letter-spacing:8px;
+    opacity:0;
+    animation:fadeUp .8s ease forwards 1s;
+  }
+  .bar-wrap{
+    margin-top:40px;
+    width:60vw;max-width:320px;
+    height:3px;
+    background:var(--line);
+    position:relative;
+    overflow:hidden;
+    border-radius:2px;
+  }
+  .bar-fill{
+    position:absolute;inset:0;
+    width:0%;
+    background:linear-gradient(90deg,var(--gold),var(--gold-bright));
+    animation:loadBar 1.6s ease forwards .4s;
+    box-shadow:0 0 12px var(--gold);
+  }
+  @keyframes loadBar{ to{width:100%;} }
+  @keyframes logoIn{
+    to{opacity:1;transform:translateY(0) scale(1);
+      color:#fff;
+      -webkit-text-stroke:2px var(--gold);
+    }
+  }
+  @keyframes fadeUp{ to{opacity:1;} }
+
+  /* sparks on splash */
+  .spark{
+    position:absolute;
+    width:2px;height:2px;
+    background:var(--gold-bright);
+    border-radius:50%;
+    opacity:0;
+    box-shadow:0 0 8px var(--gold-bright);
+  }
+
+  /* ===== NAV ===== */
+  nav{
+    position:fixed;top:0;left:0;right:0;
+    z-index:100;
+    background:rgba(10,10,10,.85);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 6vw;
+    opacity:0;
+    transform:translateY(-100%);
+    animation:navIn .7s ease forwards 1.8s;
+  }
+  @keyframes navIn{ to{opacity:1;transform:translateY(0);} }
+  .nav-logo{
+    font-family:'Anton',sans-serif;
+    font-size:22px;
+    color:#fff;
+    letter-spacing:2px;
+  }
+  .nav-logo span{color:var(--gold);}
+  .nav-links{display:flex;gap:28px;}
+  .nav-links a{
+    color:var(--steel);
+    text-decoration:none;
+    font-size:14px;
+    font-weight:500;
+    transition:color .3s;
+    position:relative;
+  }
+  .nav-links a:hover{color:var(--gold);}
+  .nav-links a::after{
+    content:'';
+    position:absolute;
+    bottom:-6px;right:0;left:0;
+    height:2px;
+    background:var(--gold);
+    transform:scaleX(0);
+    transition:transform .3s;
+  }
+  .nav-links a:hover::after{transform:scaleX(1);}
+  @media(max-width:768px){.nav-links{display:none;}}
+
+  /* ===== HERO ===== */
+  .hero{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    position:relative;
+    padding:120px 6vw 60px;
+    background:
+      radial-gradient(ellipse at 50% 20%, rgba(212,175,55,.12), transparent 60%),
+      linear-gradient(180deg, var(--black) 0%, #0d0d0d 100%);
+    overflow:hidden;
+  }
+  .hero::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(212,175,55,.03) 0px, rgba(212,175,55,.03) 2px, transparent 2px, transparent 40px);
+    pointer-events:none;
+  }
+  .eyebrow{
+    color:var(--gold);
+    font-size:14px;
+    letter-spacing:6px;
+    font-weight:700;
+    opacity:0;
+    animation:fadeUp .8s ease forwards 2s;
+  }
+  .hero h1{
+    font-size:clamp(48px,11vw,120px);
+    line-height:1;
+    margin:14px 0;
+    color:#fff;
+    opacity:0;
+    animation:fadeUp .9s ease forwards 2.2s;
+  }
+  .hero h1 .accent{
+    color:var(--gold);
+    -webkit-text-stroke:1px var(--gold);
+  }
+  .hero p{
+    max-width:560px;
+    color:var(--steel);
+    font-size:17px;
+    line-height:1.9;
+    opacity:0;
+    animation:fadeUp .9s ease forwards 2.4s;
+  }
+  .hero-ctas{
+    margin-top:34px;
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+    justify-content:center;
+    opacity:0;
+    animation:fadeUp .9s ease forwards 2.6s;
+  }
+  .btn{
+    padding:15px 38px;
+    border-radius:4px;
+    font-weight:700;
+    font-size:15px;
+    text-decoration:none;
+    transition:.3s;
+    display:inline-block;
+    border:2px solid transparent;
+    cursor:pointer;
+  }
+  .btn-gold{
+    background:var(--gold);
+    color:#0a0a0a;
+  }
+  .btn-gold:hover{
+    background:var(--gold-bright);
+    box-shadow:0 0 24px rgba(212,175,55,.5);
+    transform:translateY(-2px);
+  }
+  .btn-outline{
+    border-color:var(--steel);
+    color:#fff;
+  }
+  .btn-outline:hover{
+    border-color:var(--gold);
+    color:var(--gold);
+  }
+
+  /* hero stats bar */
+  .stats{
+    margin-top:60px;
+    display:flex;
+    gap:60px;
+    flex-wrap:wrap;
+    justify-content:center;
+    opacity:0;
+    animation:fadeUp .9s ease forwards 2.8s;
+  }
+  .stat{text-align:center;}
+  .stat .num{
+    font-family:'Anton',sans-serif;
+    font-size:36px;
+    color:var(--gold);
+  }
+  .stat .lbl{
+    font-size:13px;
+    color:var(--steel);
+    margin-top:4px;
+    letter-spacing:1px;
+  }
+
+  /* scroll cue */
+  .scroll-cue{
+    position:absolute;
+    bottom:24px;left:50%;
+    transform:translateX(-50%);
+    width:24px;height:40px;
+    border:2px solid var(--line);
+    border-radius:14px;
+    display:flex;
+    justify-content:center;
+    padding-top:6px;
+  }
+  .scroll-cue::after{
+    content:'';
+    width:4px;height:8px;
+    background:var(--gold);
+    border-radius:2px;
+    animation:scrollDot 1.6s ease infinite;
+  }
+  @keyframes scrollDot{
+    0%{opacity:1;transform:translateY(0);}
+    60%{opacity:0;transform:translateY(14px);}
+    100%{opacity:0;transform:translateY(14px);}
+  }
+
+  /* ===== SECTION COMMON ===== */
+  section{
+    padding:100px 6vw;
+    position:relative;
+  }
+  .section-head{
+    text-align:center;
+    margin-bottom:60px;
+  }
+  .section-head .eyebrow{display:block;margin-bottom:10px;}
+  .section-head h2{
+    font-size:clamp(36px,6vw,64px);
+    color:#fff;
+  }
+  .section-head h2 span{color:var(--gold);}
+  .section-head p{
+    color:var(--steel);
+    max-width:520px;
+    margin:14px auto 0;
+    font-size:15px;
+    line-height:1.8;
+  }
+
+  .reveal{
+    opacity:0;
+    transform:translateY(40px);
+    transition:opacity .8s ease, transform .8s ease;
+  }
+  .reveal.show{
+    opacity:1;
+    transform:translateY(0);
+  }
+
+  /* ===== SERVICES ===== */
+  .services{
+    background:#0d0d0d;
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+  }
+  .services-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:24px;
+    max-width:1100px;
+    margin:0 auto;
+  }
+  @media(max-width:900px){.services-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:600px){.services-grid{grid-template-columns:1fr;}}
+  .service-card{
+    background:var(--black);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:36px 26px;
+    transition:.4s;
+    position:relative;
+    overflow:hidden;
+  }
+  .service-card::before{
+    content:'';
+    position:absolute;
+    top:0;right:0;
+    width:0%;height:3px;
+    background:var(--gold);
+    transition:width .4s;
+  }
+  .service-card:hover{
+    transform:translateY(-8px);
+    border-color:var(--gold);
+    box-shadow:0 16px 40px rgba(0,0,0,.5);
+  }
+  .service-card:hover::before{width:100%;}
+  .service-icon{
+    width:54px;height:54px;
+    margin-bottom:20px;
+    color:var(--gold);
+  }
+  .service-card h3{
+    font-size:20px;
+    margin-bottom:10px;
+    color:#fff;
+    font-family:'Tajawal',sans-serif;
+    font-weight:700;
+  }
+  .service-card p{
+    color:var(--steel);
+    font-size:14px;
+    line-height:1.8;
+  }
+
+  /* ===== SCHEDULE ===== */
+  .schedule{
+    background:var(--black);
+  }
+  .schedule-tabs{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin-bottom:40px;
+    flex-wrap:wrap;
+  }
+  .tab-btn{
+    padding:10px 28px;
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--steel);
+    border-radius:30px;
+    cursor:pointer;
+    font-family:'Tajawal',sans-serif;
+    font-weight:700;
+    font-size:14px;
+    transition:.3s;
+  }
+  .tab-btn.active{
+    background:var(--gold);
+    color:#0a0a0a;
+    border-color:var(--gold);
+  }
+  .schedule-table{
+    max-width:640px;
+    margin:0 auto;
+    display:none;
+  }
+  .schedule-table.active{display:block;}
+  .sched-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:18px 24px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    margin-bottom:10px;
+    background:#0d0d0d;
+    transition:.3s;
+  }
+  .sched-row:hover{
+    border-color:var(--gold);
+  }
+  .sched-day{
+    font-weight:700;
+    font-size:16px;
+    color:#fff;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .sched-day::before{
+    content:'';
+    width:8px;height:8px;
+    border-radius:50%;
+    background:var(--gold);
+    display:inline-block;
+  }
+  .sched-time{
+    color:var(--steel);
+    font-size:14px;
+    text-align:left;
+    direction:ltr;
+  }
+  .sched-time strong{color:var(--gold-bright);font-weight:700;}
+
+  /* ===== MEMBERSHIP ===== */
+  .membership{
+    background:#0d0d0d;
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+  }
+  .plans{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:24px;
+    max-width:1100px;
+    margin:0 auto;
+  }
+  @media(max-width:900px){.plans{grid-template-columns:1fr;max-width:420px;}}
+  .plan{
+    background:var(--black);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:40px 30px;
+    text-align:center;
+    transition:.4s;
+    position:relative;
+  }
+  .plan.featured{
+    border-color:var(--gold);
+    transform:scale(1.04);
+    box-shadow:0 20px 60px rgba(212,175,55,.15);
+  }
+  .plan.featured .ribbon{
+    position:absolute;
+    top:-1px;right:50%;
+    transform:translateX(50%);
+    background:var(--gold);
+    color:#0a0a0a;
+    font-size:12px;
+    font-weight:700;
+    padding:6px 20px;
+    border-radius:0 0 8px 8px;
+    letter-spacing:1px;
+  }
+  .plan:hover{
+    transform:translateY(-8px);
+    border-color:var(--gold);
+  }
+  .plan.featured:hover{transform:scale(1.04) translateY(-8px);}
+  .plan-name{
+    font-size:14px;
+    letter-spacing:4px;
+    color:var(--steel);
+    font-weight:700;
+    margin-bottom:18px;
+  }
+  .plan-price{
+    font-family:'Anton',sans-serif;
+    font-size:48px;
+    color:#fff;
+    margin-bottom:6px;
+  }
+  .plan-price span{
+    font-size:16px;
+    color:var(--steel);
+    font-family:'Tajawal',sans-serif;
+    font-weight:400;
+  }
+  .plan-period{
+    color:var(--gold);
+    font-size:13px;
+    letter-spacing:2px;
+    margin-bottom:28px;
+  }
+  .plan-features{
+    list-style:none;
+    text-align:right;
+    margin-bottom:30px;
+  }
+  .plan-features li{
+    color:var(--steel);
+    font-size:14px;
+    padding:9px 0;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .plan-features li:last-child{border-bottom:none;}
+  .plan-features li::before{
+    content:'✓';
+    color:var(--gold);
+    font-weight:700;
+  }
+  .plan .btn{width:100%;text-align:center;}
+
+  /* ===== LOCATION ===== */
+  .location{
+    background:var(--black);
+  }
+  .loc-wrap{
+    max-width:800px;
+    margin:0 auto;
+    text-align:center;
+  }
+  .loc-card{
+    background:#0d0d0d;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:50px 30px;
+    margin-top:10px;
+  }
+  .loc-icon{
+    width:60px;height:60px;
+    margin:0 auto 20px;
+    color:var(--gold);
+  }
+  .loc-card h3{
+    font-size:24px;
+    margin-bottom:10px;
+    color:#fff;
+  }
+  .loc-card p{
+    color:var(--steel);
+    margin-bottom:30px;
+    line-height:1.8;
+  }
+
+  /* ===== GALLERY ===== */
+  .gallery{
+    background:#0d0d0d;
+    border-top:1px solid var(--line);
+  }
+  .gallery-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+    max-width:1100px;
+    margin:0 auto;
+  }
+  @media(max-width:900px){.gallery-grid{grid-template-columns:repeat(2,1fr);}}
+  .gallery-item{
+    aspect-ratio:1;
+    border-radius:8px;
+    overflow:hidden;
+    position:relative;
+    border:1px solid var(--line);
+    background:#1a1a1a;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .gallery-item img{
+    width:100%;height:100%;
+    object-fit:cover;
+    transition:transform .5s;
+    display:block;
+  }
+  .gallery-item:hover img{transform:scale(1.08);}
+  .gallery-placeholder{
+    color:var(--line);
+    font-size:13px;
+    text-align:center;
+    padding:10px;
+    line-height:1.6;
+  }
+  .gallery-item::after{
+    content:'';
+    position:absolute;inset:0;
+    background:linear-gradient(180deg, transparent 50%, rgba(0,0,0,.7) 100%);
+    opacity:0;
+    transition:.4s;
+  }
+  .gallery-item:hover::after{opacity:1;}
+
+  /* ===== FOOTER ===== */
+  footer{
+    background:var(--black);
+    border-top:1px solid var(--line);
+    padding:50px 6vw 30px;
+    text-align:center;
+  }
+  .footer-logo{
+    font-family:'Anton',sans-serif;
+    font-size:28px;
+    letter-spacing:3px;
+    margin-bottom:14px;
+  }
+  .footer-logo span{color:var(--gold);}
+  .footer-socials{
+    display:flex;
+    gap:18px;
+    justify-content:center;
+    margin:20px 0;
+  }
+  .footer-socials a{
+    width:42px;height:42px;
+    border:1px solid var(--line);
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--steel);
+    text-decoration:none;
+    transition:.3s;
+  }
+  .footer-socials a:hover{
+    border-color:var(--gold);
+    color:var(--gold);
+  }
+  footer .copy{
+    color:#555;
+    font-size:13px;
+    margin-top:20px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== SPLASH ===== -->
+<div id="splash">
+  <div class="splash-logo">ALPHA</div>
+  <div class="splash-sub">G Y M</div>
+  <div class="bar-wrap"><div class="bar-fill"></div></div>
+</div>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <div class="nav-logo">ALPHA <span>GYM</span></div>
+  <div class="nav-links">
+    <a href="#services">الخدمات</a>
+    <a href="#schedule">المواقيت</a>
+    <a href="#membership">الاشتراكات</a>
+    <a href="#location">الموقع</a>
+    <a href="#gallery">الصالة</a>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="eyebrow">الوادي • الجزائر</div>
+  <h1>ALPHA <span class="accent">GYM</span></h1>
+  <p>صالة متخصصة في كمال الأجسام، تجهيزات حديثة، أجواء تحفزك على تجاوز حدودك في كل حصة.</p>
+  <div class="hero-ctas">
+    <a href="#membership" class="btn btn-gold">اشترك الآن</a>
+    <a href="#schedule" class="btn btn-outline">مواقيت العمل</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="num">7</div><div class="lbl">أيام في الأسبوع</div></div>
+    <div class="stat"><div class="num">+50</div><div class="lbl">جهاز ومعدة</div></div>
+    <div class="stat"><div class="num">2</div><div class="lbl">فترات للنساء والرجال</div></div>
+  </div>
+  <div class="scroll-cue"></div>
+</section>
+
+<!-- ===== SERVICES ===== -->
+<section class="services" id="services">
+  <div class="section-head reveal">
+    <span class="eyebrow">ما نقدمه</span>
+    <h2>خدمات <span>الصالة</span></h2>
+    <p>كل ما تحتاجه لبناء جسمك وتطوير قوتك في مكان واحد.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12h2M19 12h2M6 9v6M18 9v6M8 12h8M8 8v8M16 8v8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h3>تجهيزات كمال الأجسام</h3>
+      <p>أوزان حرة، أجهزة بناء عضلي متكاملة، ومساحة واسعة للتمارين المركبة.</p>
+    </div>
+    <div class="service-card reveal">
+      <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="6" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2" stroke-linecap="round"/></svg>
+      <h3>تدريب مخصص للنساء</h3>
+      <p>فترات تدريب مستقلة ومريحة للنساء بأجهزة كارديو وكمال أجسام مهيأة.</p>
+    </div>
+    <div class="service-card reveal">
+      <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v20M5 8l7-6 7 6M5 16l7 6 7-6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h3>برامج تدريبية</h3>
+      <p>متابعة وإرشاد لتصميم برنامج يناسب هدفك: ضخامة، تنشيف أو قوة.</p>
+    </div>
+    <div class="service-card reveal">
+      <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 12h8M12 8v8" stroke-linecap="round"/></svg>
+      <h3>أجواء محفزة</h3>
+      <p>إضاءة وموسيقى ومساحة مصممة لإبقائك متحفزاً من أول دقيقة لآخرها.</p>
+    </div>
+    <div class="service-card reveal">
+      <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21c-4-3-8-6-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 5-4 8-8 11z"/></svg>
+      <h3>بيئة نظيفة وآمنة</h3>
+      <p>تعقيم دوري للمعدات وصيانة مستمرة لراحتك وسلامتك أثناء التمرين.</p>
+    </div>
+    <div class="service-card reveal">
+      <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3" stroke-linecap="round"/></svg>
+      <h3>مواقيت مرنة</h3>
+      <p>فترات صباحية ومسائية موزعة على كل أيام الأسبوع تناسب جدولك.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SCHEDULE ===== -->
+<section class="schedule" id="schedule">
+  <div class="section-head reveal">
+    <span class="eyebrow">جدول الحضور</span>
+    <h2>مواقيت <span>العمل</span></h2>
+    <p>اختر الفترة المناسبة لك</p>
+  </div>
+
+  <div class="schedule-tabs reveal">
+    <button class="tab-btn active" onclick="showSched('men')">رجال</button>
+    <button class="tab-btn" onclick="showSched('women')">نساء</button>
+  </div>
+
+  <div class="schedule-table active reveal" id="men">
+    <div class="sched-row"><div class="sched-day">السبت</div><div class="sched-time"><strong>05:30 - 09:30</strong> صباحاً &nbsp;|&nbsp; <strong>10:30 - 12:30</strong> ليلاً</div></div>
+    <div class="sched-row"><div class="sched-day">الأحد</div><div class="sched-time"><strong>05:30 - 10:30</strong> صباحاً</div></div>
+    <div class="sched-row"><div class="sched-day">الاثنين</div><div class="sched-time"><strong>05:30 - 09:30</strong> صباحاً &nbsp;|&nbsp; <strong>10:30 - 12:30</strong> ليلاً</div></div>
+    <div class="sched-row"><div class="sched-day">الثلاثاء</div><div class="sched-time"><strong>05:30 - 14:30</strong> &nbsp;|&nbsp; <strong>10:30 - 17:30</strong></div></div>
+    <div class="sched-row"><div class="sched-day">الأربعاء</div><div class="sched-time"><strong>05:30 - 09:30</strong> صباحاً &nbsp;|&nbsp; <strong>10:30 - 12:30</strong> ليلاً</div></div>
+    <div class="sched-row"><div class="sched-day">الخميس</div><div class="sched-time"><strong>05:30 - 14:30</strong> &nbsp;|&nbsp; <strong>10:30 - 17:30</strong></div></div>
+    <div class="sched-row"><div class="sched-day">الجمعة</div><div class="sched-time"><strong>09:30 - 16:00</strong></div></div>
+  </div>
+
+  <div class="schedule-table" id="women">
+    <div class="sched-row"><div class="sched-day">السبت</div><div class="sched-time"><strong>10:00 - 12:00</strong> صباحاً</div></div>
+    <div class="sched-row"><div class="sched-day">الاثنين</div><div class="sched-time"><strong>10:00 - 12:00</strong> صباحاً</div></div>
+    <div class="sched-row"><div class="sched-day">الثلاثاء</div><div class="sched-time"><strong>15:00 - 17:00</strong> مساءً</div></div>
+    <div class="sched-row"><div class="sched-day">الأربعاء</div><div class="sched-time"><strong>10:00 - 12:00</strong> صباحاً</div></div>
+    <div class="sched-row"><div class="sched-day">الخميس</div><div class="sched-time"><strong>15:00 - 17:00</strong> مساءً</div></div>
+  </div>
+</section>
+
+<!-- ===== MEMBERSHIP ===== -->
+<section class="membership" id="membership">
+  <div class="section-head reveal">
+    <span class="eyebrow">انضم إلينا</span>
+    <h2>خطط <span>الاشتراك</span></h2>
+    <p>اختر العرض الذي يناسب أهدافك وميزانيتك</p>
+  </div>
+  <div class="plans">
+    <div class="plan reveal">
+      <div class="plan-name">شهري</div>
+      <div class="plan-price">1500 <span>دج</span></div>
+      <div class="plan-period">/ شهر واحد</div>
+      <ul class="plan-features">
+        <li>دخول غير محدود</li>
+        <li>استخدام كل المعدات</li>
+        <li>متابعة أساسية</li>
+      </ul>
+      <a href="#location" class="btn btn-outline">اختر هذا العرض</a>
+    </div>
+    <div class="plan featured reveal">
+      <div class="ribbon">الأكثر طلباً</div>
+      <div class="plan-name">3 أشهر</div>
+      <div class="plan-price">4000 <span>دج</span></div>
+      <div class="plan-period">/ 3 أشهر</div>
+      <ul class="plan-features">
+        <li>دخول غير محدود</li>
+        <li>استخدام كل المعدات</li>
+        <li>برنامج تدريبي مخصص</li>
+        <li>خصم على السعر الشهري</li>
+      </ul>
+      <a href="#location" class="btn btn-gold">اختر هذا العرض</a>
+    </div>
+    <div class="plan reveal">
+      <div class="plan-name">6 أشهر</div>
+      <div class="plan-price">7000 <span>دج</span></div>
+      <div class="plan-period">/ 6 أشهر</div>
+      <ul class="plan-features">
+        <li>دخول غير محدود</li>
+        <li>استخدام كل المعدات</li>
+        <li>برنامج تدريبي مخصص</li>
+        <li>أفضل سعر شهري</li>
+      </ul>
+      <a href="#location" class="btn btn-outline">اختر هذا العرض</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== LOCATION ===== -->
+<section class="location" id="location">
+  <div class="section-head reveal">
+    <span class="eyebrow">زورونا</span>
+    <h2>موقع <span>الصالة</span></h2>
+  </div>
+  <div class="loc-wrap reveal">
+    <div class="loc-card">
+      <svg class="loc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+      <h3>Alpha Gym - الوادي</h3>
+      <p>تجدنا على خرائط جوجل بضغطة واحدة. اضغط على الزر أدناه للحصول على الاتجاهات مباشرة إلى الصالة.</p>
+      <a href="https://maps.app.goo.gl/" target="_blank" class="btn btn-gold">افتح في خرائط Google</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== GALLERY ===== -->
+<section class="gallery" id="gallery">
+  <div class="section-head reveal">
+    <span class="eyebrow">من الداخل</span>
+    <h2>صور <span>الصالة</span></h2>
+    <p>جولة سريعة داخل أجهزتنا وأجوائنا</p>
+  </div>
+  <div class="gallery-grid">
+    <div class="gallery-item reveal"><div class="gallery-placeholder">صورة 1<br>أجهزة كمال الأجسام</div></div>
+    <div class="gallery-item reveal"><div class="gallery-placeholder">صورة 2<br>منطقة الأوزان الحرة</div></div>
+    <div class="gallery-item reveal"><div class="gallery-placeholder">صورة 3<br>قسم النساء</div></div>
+    <div class="gallery-item reveal"><div class="gallery-placeholder">صورة 4<br>المدخل / اللوبي</div></div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-logo">ALPHA <span>GYM</span></div>
+  <p style="color:var(--steel);">الوادي، الجزائر</p>
+  <div class="footer-socials">
+    <a href="https://instagram.com/alpha_gym39" target="_blank" aria-label="Instagram">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+    </a>
+    <a href="#" aria-label="Facebook">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+    </a>
+  </div>
+  <div class="copy">© 2026 Alpha Gym. جميع الحقوق محفوظة.</div>
+</footer>
+
+<!-- ===== SCRIPTS ===== -->
+<script>
+  // splash sparks
+  const splash = document.getElementById('splash');
+  for(let i=0;i<14;i++){
+    const s = document.createElement('div');
+    s.className='spark';
+    s.style.left = (45 + Math.random()*10) + '%';
+    s.style.top = (40 + Math.random()*20) + '%';
+    s.style.animation = `sparkFly 1s ease-out forwards ${0.3 + Math.random()*1.3}s`;
+    splash.appendChild(s);
+  }
+  const styleSheet = document.createElement('style');
+  styleSheet.textContent = `
+  @keyframes sparkFly{
+    0%{opacity:1;transform:translate(0,0) scale(1);}
+    100%{opacity:0;transform:translate(${'var(--tx)'}, -60px) scale(0);}
+  }`;
+  document.head.appendChild(styleSheet);
+  document.querySelectorAll('.spark').forEach(s=>{
+    s.style.setProperty('--tx', (Math.random()*200-100)+'px');
+  });
+
+  setTimeout(()=>{ splash.classList.add('hide'); }, 2700);
+  setTimeout(()=>{ splash.remove(); }, 3500);
+
+  // schedule tabs
+  function showSched(which){
+    document.getElementById('men').classList.toggle('active', which==='men');
+    document.getElementById('women').classList.toggle('active', which==='women');
+    document.querySelectorAll('.tab-btn').forEach((b,i)=>{
+      b.classList.toggle('active', (which==='men' && i===0) || (which==='women' && i===1));
+    });
+  }
+
+  // reveal on scroll
+  const observer = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.classList.add('show');
+      }
+    });
+  },{threshold:0.15});
+  document.querySelectorAll('.reveal').forEach((el,i)=>{
+    el.style.transitionDelay = (i%6 * 0.08)+'s';
+    observer.observe(el);
+  });
+</script>
+
+</body>
+</html>
